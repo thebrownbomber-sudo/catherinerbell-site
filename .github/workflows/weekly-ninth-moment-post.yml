@@ -21,7 +21,12 @@ name: Weekly Ninth Moment draft
 on:
   schedule:
     - cron: "17 15 * * 4"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Draft even if this week already has one (e.g. you closed it)"
+        type: boolean
+        default: false
 
 # Nothing by default; each job asks for only what it needs.
 permissions: {}
@@ -31,7 +36,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub often starts the scheduled run hours late, so a draft may already
+  # have been made by hand that week. Skip if this week (Thursday onward,
+  # Mountain Time) already has a draft PR that is open or merged, so
+  # Catherine never gets two drafts. A manual run with "force" ticked
+  # always drafts.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - name: Look for this week's draft
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          if [ "$FORCE" = "true" ]; then
+            echo "Forced run: drafting regardless."
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          dow=$(TZ=America/Edmonton date +%u)
+          back=$(( (dow - 4 + 7) % 7 ))
+          week_start=$(TZ=America/Edmonton date -d "-${back} days" +%F)
+          # open or merged ninth-moment PRs; closed-without-merge ones are ignored
+          found=$(gh api "repos/$REPO/pulls?state=all&per_page=30" \
+            --jq '.[] | select(.head.ref | startswith("ninth-moment/"))
+                  | select(.state == "open" or .merged_at != null)
+                  | .head.ref | ltrimstr("ninth-moment/") | .[0:10]' \
+            | awk -v s="$week_start" '$0 >= s' | head -1)
+          if [ -n "$found" ]; then
+            echo "This week (from $week_start) already has a draft dated $found. Skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No draft yet this week (from $week_start)."
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
   draft:
+    needs: check
+    if: needs.check.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: ninth-moment
