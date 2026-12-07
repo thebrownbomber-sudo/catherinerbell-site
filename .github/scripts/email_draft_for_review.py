@@ -99,7 +99,9 @@ def plain_text(title, body):
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     return (
         "Hi Catherine,\n\nHere is this week's blog draft for your review. Reply with any "
-        'edits, or just "Approved". Nothing goes live until you approve it.\n\n'
+        'edits, or just "Approved". Nothing goes live until you approve it. Please approve '
+        "by Sunday at 6 PM MT so it goes out in Monday's 8 AM email to the Weekly "
+        "Inspiration list.\n\n"
         f"{title}\nBy The Ninth Moment\n\n{text}\n"
     )
 
@@ -132,7 +134,9 @@ S_FOOT = (
 NOTE_TEXT = (
     "Hi Catherine, here is this week's draft. "
     f'<strong style="color:{PLUM};">Just reply to this email</strong> '
-    'with any edits, or simply "Approved". Nothing goes live until you approve it.'
+    'with any edits, or simply "Approved". Nothing goes live until you approve it. '
+    f'<strong style="color:{PLUM};">Please approve by Sunday at 6 PM MT</strong> '
+    "so it goes out in Monday's 8 AM email to the Weekly Inspiration list."
 )
 FOOT_TEXT = (
     "Draft for review only. Once approved it will be published on "
