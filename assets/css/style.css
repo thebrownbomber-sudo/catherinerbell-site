@@ -406,3 +406,17 @@ blockquote.testimonial cite { display: block; margin-top: 1em; font-style: norma
 .video figcaption { margin-top: .9em; display: grid; gap: .25em; color: var(--ink); }
 .video-meta { color: var(--plum); font-size: .92rem; }
 .video-summary { color: var(--ink-soft); }
+.media-jump {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  margin: 0 0 1.5em;
+}
+.media-jump a {
+  padding: .4em 1em; border-radius: 999px; background: #fff;
+  border: 1.5px solid var(--lilac-soft); color: var(--plum);
+  font-size: .9rem; font-weight: 500; text-decoration: none;
+}
+.media-jump a:hover, .media-jump a:focus-visible { border-color: var(--plum); }
+.media-page h2[id] { scroll-margin-top: 90px; padding-top: .4em; border-top: 1px solid var(--lilac-soft); }
+.media-page h2[id="video"] { border-top: 0; }
+.media-list { padding-left: 1.1em; }
+.media-list li { margin-bottom: .8em; line-height: 1.55; }
