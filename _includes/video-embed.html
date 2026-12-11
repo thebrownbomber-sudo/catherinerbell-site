@@ -1,0 +1,20 @@
+{%- comment -%}
+  Click-to-play YouTube embed. Without JavaScript it is a plain link to the
+  video on YouTube; /assets/js/video.js swaps in the privacy-enhanced
+  (youtube-nocookie.com) player when the visitor presses play.
+  Usage: {% include video-embed.html video=item %}
+{%- endcomment -%}
+{%- assign v = include.video -%}
+<figure class="video">
+  <div class="video-frame">
+    <a class="video-play" href="https://www.youtube.com/watch?v={{ v.youtube_id }}" target="_blank" rel="noopener" data-youtube-id="{{ v.youtube_id }}" data-title="{{ v.title | escape }}" aria-label="Play video: {{ v.title | escape }}">
+      <img src="https://i.ytimg.com/vi/{{ v.youtube_id }}/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+      <span class="video-play-icon" aria-hidden="true"></span>
+    </a>
+  </div>
+  <figcaption>
+    <strong>{{ v.title }}</strong>
+    <span class="video-meta">{{ v.event }} · {{ v.date_label }}{% if v.duration %} · {{ v.duration }}{% endif %}</span>
+    {%- if v.summary %}<span class="video-summary">{{ v.summary }}</span>{% endif %}
+  </figcaption>
+</figure>

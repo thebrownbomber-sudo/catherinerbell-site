@@ -1,0 +1,10 @@
+# Videos shown on the Media page (/media/). Newest first.
+# youtube_id: the part after "watch?v=" in the YouTube link.
+# The page shows a lightweight thumbnail; the YouTube player only loads when
+# a visitor presses play (faster page, no YouTube cookies until then).
+- youtube_id: ySVStMdIxZQ
+  title: "Awakening Leadership in the AI Era"
+  event: "Keynote, Enneagram Collaborative Global (ECG)"
+  date_label: "November 2026"
+  duration: "62 min"
+  summary: "Catherine's keynote for the Enneagram Collaborative Global community."
