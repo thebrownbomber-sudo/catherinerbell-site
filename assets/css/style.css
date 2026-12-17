@@ -225,6 +225,13 @@ section.deep p { color: #e6d9f5; }
   font-size: .95rem; line-height: 1.5; color: var(--ink);
 }
 .preorder-bonus.center { margin-left: auto; margin-right: auto; }
+.retailer-cols + .preorder-bonus { margin-top: 2em; }
+.prose .preorder-bonus { max-width: none; margin-top: 2.2em; }
+.preorder-bonus-sep { color: var(--ink-soft); margin: 0 .3em; }
+@media (max-width: 520px) {
+  .preorder-bonus-sep { display: none; }
+  .preorder-bonus a { display: inline-block; margin-right: 1em; }
+}
 .preorder-bonus-label {
   display: block; font-size: .72rem; font-weight: 600; letter-spacing: .14em;
   text-transform: uppercase; color: #8a6a2c; margin-bottom: .15em;
