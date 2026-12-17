@@ -16,6 +16,8 @@ layout: default
 
   {{ content }}
 
+  {% include preorder-bonus.html book_link=true %}
+
   {% assign related = site.posts | where_exp: "p", "p.url != page.url" | slice: 0, 3 %}
   {% if related.size > 0 %}
   <section style="margin-top: 3em; padding-top: 2em; border-top: 1px solid var(--rule, #e4dfd6);">
