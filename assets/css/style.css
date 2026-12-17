@@ -218,15 +218,19 @@ section.deep p { color: #e6d9f5; }
 .also-by p { margin-bottom: .5em; font-size: .92rem; }
 .also-by a.card-link { font-size: .85rem; }
 
-/* ---------- awakenly pre-order offer ---------- */
-.awakenly-offer {
-  max-width: 640px; margin: 2em auto 0; text-align: center;
-  background: #fff; border-radius: var(--radius); padding: 24px 28px;
-  border: 1.5px solid var(--gold);
-  box-shadow: 0 2px 18px rgba(58,31,77,.06);
+/* ---------- awakenly pre-order bonus ---------- */
+.preorder-bonus {
+  max-width: 46ch; margin: 1.1em 0 0; padding: 10px 16px;
+  background: rgba(255,255,255,.7); border-left: 3px solid var(--gold); border-radius: 8px;
+  font-size: .95rem; line-height: 1.5; color: var(--ink);
 }
-.awakenly-offer .eyebrow { margin-bottom: .3em; }
-.awakenly-offer p { font-family: var(--serif); font-size: 1.15rem; color: var(--plum); margin: 0 0 1em; }
+.preorder-bonus.center { margin-left: auto; margin-right: auto; }
+.preorder-bonus-label {
+  display: block; font-size: .72rem; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: #8a6a2c; margin-bottom: .15em;
+}
+.preorder-bonus a { color: var(--plum); font-weight: 500; white-space: nowrap; }
+.preorder-bonus a:hover { color: var(--plum-deep); }
 
 /* ---------- portraits ---------- */
 .portrait-block { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; align-items: center; }
