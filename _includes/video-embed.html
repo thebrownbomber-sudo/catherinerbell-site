@@ -5,6 +5,14 @@
   Usage: {% include video-embed.html video=item %}
 {%- endcomment -%}
 {%- assign v = include.video -%}
+{%- assign v_event = v.event | escape -%}
+{%- assign v_summary = v.summary | escape -%}
+{%- if v.org and v.org_url -%}
+  {%- assign v_org = v.org | escape -%}
+  {%- capture v_org_link %}<a href="{{ v.org_url }}" target="_blank" rel="noopener">{{ v_org }}</a>{% endcapture -%}
+  {%- assign v_event = v_event | replace: v_org, v_org_link -%}
+  {%- assign v_summary = v_summary | replace: v_org, v_org_link -%}
+{%- endif -%}
 <figure class="video">
   <div class="video-frame">
     <a class="video-play" href="https://www.youtube.com/watch?v={{ v.youtube_id }}" target="_blank" rel="noopener" data-youtube-id="{{ v.youtube_id }}" data-title="{{ v.title | escape }}" aria-label="Play video: {{ v.title | escape }}">
@@ -14,7 +22,7 @@
   </div>
   <figcaption>
     <strong>{{ v.title }}</strong>
-    <span class="video-meta">{{ v.event }} · {{ v.date_label }}{% if v.duration %} · {{ v.duration }}{% endif %}</span>
-    {%- if v.summary %}<span class="video-summary">{{ v.summary }}</span>{% endif %}
+    <span class="video-meta">{{ v_event }} · {{ v.date_label }}{% if v.duration %} · {{ v.duration }}{% endif %}</span>
+    {%- if v.summary %}<span class="video-summary">{{ v_summary }}</span>{% endif %}
   </figcaption>
 </figure>
