@@ -88,12 +88,15 @@ HOUSE STYLE
 - Do not end with a cheesy call-to-action or "so what will you choose?" \
   closer. End when the thought is actually finished.
 - Target length: 900 to 1400 words.
-- The piece should continue the blog's established throughline (Points, \
-  then the three Centers of Body/Heart/Head, then what remains uniquely \
-  human in creativity versus what a machine can do) in a way that feels \
-  like a natural next entry, not a rehash. You do not have to mention \
-  AI/machines in every post, but the throughline should feel continuous \
-  with what has already been published, not disconnected from it.
+- Anchor every post in the time of year it will be read (Catherine's \
+  request, Dec 2026). You will be told the week the post goes out and \
+  the season, holidays and turning points around it. Let that moment shape \
+  the topic: what creativity looks and feels like in this season, and \
+  how the Points meet it. Keep it grounded in the Enneagram and \
+  creativity; the season is the frame, not a greeting-card theme.
+- Stay continuous with what has already been published (Points, the three \
+  Centers of Body/Heart/Head, what remains uniquely human in creativity), \
+  but do not repeat a seasonal angle a recent post already used.
 
 OUTPUT FORMAT
 Respond with ONLY a JSON object, no other text before or after it, with \
@@ -109,7 +112,102 @@ template adds those automatically. Do not wrap the body in <article> or \
 """
 
 
-def build_user_prompt(existing_posts):
+def nth_weekday(year, month, weekday, n):
+    """The nth given weekday (Mon=0) of a month; n=-1 for the last one."""
+    if n > 0:
+        d = datetime.date(year, month, 1)
+        d += datetime.timedelta(days=(weekday - d.weekday()) % 7)
+        return d + datetime.timedelta(weeks=n - 1)
+    d = datetime.date(year, month + 1, 1) if month < 12 else datetime.date(year + 1, 1, 1)
+    d -= datetime.timedelta(days=1)
+    return d - datetime.timedelta(days=(d.weekday() - weekday) % 7)
+
+
+def easter(year):
+    """Western Easter Sunday (anonymous Gregorian algorithm)."""
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = divmod(b, 4)
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    m = (32 + 2 * e + 2 * i - h - k) % 7
+    n = (a + 11 * h + 22 * m) // 451
+    month, day = divmod(h + m - 7 * n + 114, 31)
+    return datetime.date(year, month, day + 1)
+
+
+def victoria_day(year):
+    """The Monday on or before May 24."""
+    d = datetime.date(year, 5, 24)
+    return d - datetime.timedelta(days=d.weekday())
+
+
+def calendar_moments(year):
+    """Dates around which people in Canada and the US mark the year.
+    Solstice and equinox dates are approximate (within a day)."""
+    return [
+        (datetime.date(year, 1, 1), "New Year's Day"),
+        (datetime.date(year, 2, 14), "Valentine's Day"),
+        (nth_weekday(year, 2, 0, 3), "Family Day in Alberta and much of Canada"),
+        (datetime.date(year, 3, 20), "the spring equinox"),
+        (easter(year), "Easter"),
+        (datetime.date(year, 4, 22), "Earth Day"),
+        (nth_weekday(year, 5, 6, 2), "Mother's Day"),
+        (victoria_day(year), "Victoria Day"),
+        (nth_weekday(year, 6, 6, 3), "Father's Day"),
+        (datetime.date(year, 6, 21), "the summer solstice and National Indigenous Peoples Day"),
+        (datetime.date(year, 7, 1), "Canada Day"),
+        (nth_weekday(year, 9, 0, 1), "Labour Day and back to school"),
+        (datetime.date(year, 9, 22), "the autumn equinox"),
+        (datetime.date(year, 9, 30), "the National Day for Truth and Reconciliation"),
+        (nth_weekday(year, 10, 0, 2), "Thanksgiving in Canada"),
+        (datetime.date(year, 10, 31), "Halloween"),
+        (datetime.date(year, 11, 11), "Remembrance Day"),
+        (nth_weekday(year, 11, 3, 4), "American Thanksgiving"),
+        (datetime.date(year, 12, 21), "the winter solstice, the longest night"),
+        (datetime.date(year, 12, 25), "Christmas and the holiday season"),
+        (datetime.date(year, 12, 31), "New Year's Eve and the turn of the year"),
+    ]
+
+
+def season_name(d):
+    md = (d.month, d.day)
+    if md < (3, 20) or md >= (12, 21):
+        return "winter"
+    if md < (6, 21):
+        return "spring"
+    if md < (9, 22):
+        return "summer"
+    return "autumn"
+
+
+def seasonal_context(draft_date):
+    """Describe the week the post is read: it goes out in the Monday email
+    after the Thursday draft, and is read through the following week."""
+    send = draft_date + datetime.timedelta(days=(0 - draft_date.weekday()) % 7 or 7)
+    window_start = send - datetime.timedelta(days=7)
+    window_end = send + datetime.timedelta(days=21)
+    moments = []
+    for year in (send.year - 1, send.year, send.year + 1):
+        for day, label in calendar_moments(year):
+            if window_start <= day <= window_end:
+                moments.append((day, label))
+    moments.sort()
+    lines = [
+        f"This post goes out by email on Monday {send:%B %-d, %Y} and is read "
+        f"over the following week. It is {season_name(send)} in Canada, where "
+        "Catherine lives and most readers are (northern hemisphere).",
+    ]
+    if moments:
+        lines.append("Nearby moments in the year:")
+        lines += [f"- {label} ({day:%B %-d})" for day, label in moments]
+    else:
+        lines.append("No major holiday is close; draw on the season itself.")
+    return "\n".join(lines)
+
+
+def build_user_prompt(existing_posts, draft_date):
     lines = [
         "Here are the posts already published on the blog, most recent "
         "first, so you can avoid repeating a topic and can continue the "
@@ -117,10 +215,11 @@ def build_user_prompt(existing_posts):
     ]
     for p in reversed(existing_posts):
         lines.append(f'- "{p["title"]}" (by {p["author"] or "unknown"}): {p["excerpt"]}...')
+    lines.append("\nTIME OF YEAR\n" + seasonal_context(draft_date))
     lines.append(
-        "\nWrite the next post in this series now. Pick whatever specific "
-        "angle feels like the genuine next step in the throughline, not "
-        "necessarily a mechanical continuation."
+        "\nWrite the next post in this series now. Let the time of year above "
+        "set the topic, and pick the angle that feels like the genuine next "
+        "step for readers in this season, not a mechanical continuation."
     )
     return "\n".join(lines)
 
@@ -263,7 +362,9 @@ def house_style_problems(title, body_html):
 
 def main():
     existing_posts = load_existing_posts()
-    messages = [{"role": "user", "content": build_user_prompt(existing_posts)}]
+    messages = [
+        {"role": "user", "content": build_user_prompt(existing_posts, datetime.date.today())}
+    ]
 
     title = body_html = ""
     for attempt in range(1, MAX_ATTEMPTS + 1):
